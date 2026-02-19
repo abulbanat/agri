@@ -1,0 +1,25 @@
+{
+  "name": "agri-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "lint": "echo 'No lint configured yet'",
+    "test": "node -e \"console.log('backend tests placeholder')\""
+  },
+  "dependencies": {
+    "amqplib": "^0.10.4",
+    "axios": "^1.8.1",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ioredis": "^5.4.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3",
+    "pino": "^9.6.0",
+    "pino-http": "^10.3.0",
+    "prom-client": "^15.1.3",
+    "uuid": "^11.0.5",
+    "ethers": "^6.13.5"
+  }
+}

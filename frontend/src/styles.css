@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: #f4f6ef;
+  color: #14311f;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 20% 20%, #f8fbf4 0, #ebf3df 45%, #dce8cc 100%);
+}
+
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+section {
+  background: #ffffffd0;
+  border: 1px solid #d3e0c8;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+input,
+select,
+button {
+  margin-right: 8px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+}
+
+button {
+  background: #1f6d3f;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+pre {
+  max-height: 240px;
+  overflow: auto;
+  font-size: 12px;
+  background: #f2f7ec;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.token {
+  font-size: 12px;
+  margin-top: 8px;
+}

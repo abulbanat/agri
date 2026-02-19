@@ -1,0 +1,155 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: agri
+      POSTGRES_PASSWORD: agri
+      POSTGRES_DB: agri
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./backend/db/init:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3007:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./infrastructure/monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./infrastructure/monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: services/auth-service/Dockerfile
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://agri:agri@postgres:5432/agri
+      JWT_SECRET: supersecret
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      SERVICE_NAME: auth-service
+    depends_on:
+      - postgres
+      - rabbitmq
+
+  procurement-service:
+    build:
+      context: ./backend
+      dockerfile: services/procurement-service/Dockerfile
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgres://agri:agri@postgres:5432/agri
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      SERVICE_NAME: procurement-service
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+
+  pricing-service:
+    build:
+      context: ./backend
+      dockerfile: services/pricing-service/Dockerfile
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgres://agri:agri@postgres:5432/agri
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      SERVICE_NAME: pricing-service
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+
+  notification-service:
+    build:
+      context: ./backend
+      dockerfile: services/notification-service/Dockerfile
+    environment:
+      PORT: 3004
+      DATABASE_URL: postgres://agri:agri@postgres:5432/agri
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      SERVICE_NAME: notification-service
+    depends_on:
+      - postgres
+      - rabbitmq
+
+  reporting-service:
+    build:
+      context: ./backend
+      dockerfile: services/reporting-service/Dockerfile
+    environment:
+      PORT: 3005
+      DATABASE_URL: postgres://agri:agri@postgres:5432/agri
+      SERVICE_NAME: reporting-service
+    depends_on:
+      - postgres
+
+  blockchain-integration:
+    build:
+      context: ./backend
+      dockerfile: services/blockchain-integration/Dockerfile
+    environment:
+      PORT: 3006
+      DATABASE_URL: postgres://agri:agri@postgres:5432/agri
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      RPC_URL: https://sepolia.infura.io/v3/replace_me
+      CONTRACT_ADDRESS: 0x0000000000000000000000000000000000000000
+      PRIVATE_KEY: replace_me
+      SERVICE_NAME: blockchain-integration
+    depends_on:
+      - postgres
+      - rabbitmq
+
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: services/api-gateway/Dockerfile
+    environment:
+      PORT: 3000
+      AUTH_SERVICE_URL: http://auth-service:3001
+      PROCUREMENT_SERVICE_URL: http://procurement-service:3002
+      PRICING_SERVICE_URL: http://pricing-service:3003
+      NOTIFICATION_SERVICE_URL: http://notification-service:3004
+      REPORTING_SERVICE_URL: http://reporting-service:3005
+      BLOCKCHAIN_SERVICE_URL: http://blockchain-integration:3006
+      SERVICE_NAME: api-gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - procurement-service
+      - pricing-service
+      - notification-service
+      - reporting-service
+      - blockchain-integration
+
+volumes:
+  pg-data:

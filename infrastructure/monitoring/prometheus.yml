@@ -1,0 +1,38 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: api-gateway
+    static_configs:
+      - targets: ['api-gateway:3000']
+    metrics_path: /metrics
+
+  - job_name: auth-service
+    static_configs:
+      - targets: ['auth-service:3001']
+    metrics_path: /metrics
+
+  - job_name: procurement-service
+    static_configs:
+      - targets: ['procurement-service:3002']
+    metrics_path: /metrics
+
+  - job_name: pricing-service
+    static_configs:
+      - targets: ['pricing-service:3003']
+    metrics_path: /metrics
+
+  - job_name: notification-service
+    static_configs:
+      - targets: ['notification-service:3004']
+    metrics_path: /metrics
+
+  - job_name: reporting-service
+    static_configs:
+      - targets: ['reporting-service:3005']
+    metrics_path: /metrics
+
+  - job_name: blockchain-integration
+    static_configs:
+      - targets: ['blockchain-integration:3006']
+    metrics_path: /metrics
